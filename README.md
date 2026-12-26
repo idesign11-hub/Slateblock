@@ -20,7 +20,7 @@
    URL: https://idesign11-hub.github.io/Slateblock/privacy.html
 
 ## Release se pehle (app.config.json)
-1. `contactEmail` mein apni asli email likhein (abhi `YOUR_EMAIL` hai).
+1. `contactEmail` mein apni asli email likhein (abhi set hai).
    Build ke baad `docs/privacy.html` khud banta hai; upload se pehle `npm run build` chalayein
    ya Claude se email bhar kar dobara files le lein.
 2. Testing mein **test IDs hi rehne dein**. Apne asli ads par kabhi click na karein.
