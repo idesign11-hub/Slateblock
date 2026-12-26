@@ -17,7 +17,7 @@
 3. Signed AAB ke liye Settings → Secrets and variables → Actions mein do secrets:
    `KEYSTORE_BASE64` aur `KEYSTORE_PASSWORD` (alag di hui key file se). Phir workflow dobara chalayein.
 4. Privacy policy: Settings → Pages → Branch `main`, folder `/docs`.
-   URL: https://idesign11-hub.github.io/slateblock/privacy.html
+   URL: https://idesign11-hub.github.io/Slateblock/privacy.html
 
 ## Release se pehle (app.config.json)
 1. `contactEmail` mein apni asli email likhein (abhi `YOUR_EMAIL` hai).
