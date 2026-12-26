@@ -14,7 +14,7 @@ const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
 });
 
 export function createAds({ plugin, config, now = Date.now, loadTimeoutMs = 6000 }) {
-  let ready = false, privacyRequired = false, busy = false;
+  let ready = false, privacyRequired = false, busy = false, initialising = false, status = 'starting';
   let gameOvers = 0, lastAdAt = -Infinity;
   let interstitialLoad = null, rewardedLoad = null;
   let interstitialReady = false;
@@ -24,8 +24,8 @@ export function createAds({ plugin, config, now = Date.now, loadTimeoutMs = 6000
   function loadInterstitial() {
     if (!ready || interstitialReady || interstitialLoad) return;
     interstitialLoad = plugin.prepareInterstitial(options(config.interstitialId))
-      .then(() => { interstitialReady = true; })
-      .catch(() => {})
+      .then(() => { interstitialReady = true; status = 'interstitial loaded'; })
+      .catch(e => { status = 'interstitial error: ' + (e?.message || e); })
       .finally(() => { interstitialLoad = null; });
   }
 
@@ -33,30 +33,41 @@ export function createAds({ plugin, config, now = Date.now, loadTimeoutMs = 6000
     if (!ready) return Promise.reject(new Error('ads unavailable'));
     if (!rewardedLoad) {
       rewardedLoad = plugin.prepareRewardVideoAd(options(config.rewardedId));
-      rewardedLoad.catch(() => { rewardedLoad = null; });
+      rewardedLoad.catch(e => { rewardedLoad = null; status = 'rewarded error: ' + (e?.message || e); });
     }
     return rewardedLoad;
   }
 
   async function init() {
-    if (!plugin) return;
+    if (!plugin || ready || initialising) return;
+    initialising = true;
     try {
-      // Google UMP consent (required for EEA / UK / Switzerland users).
-      let consent = await plugin.requestConsentInfo();
-      if (consent.status === 'REQUIRED' && consent.isConsentFormAvailable) consent = await plugin.showConsentForm();
-      privacyRequired = consent.privacyOptionsRequirementStatus === 'REQUIRED';
-      if (consent.canRequestAds === false) return;
-    } catch { return; } // consent unknown: request no ads this session
-    try {
+      try {
+        // Google UMP consent (required for EEA / UK / Switzerland users).
+        let consent = await plugin.requestConsentInfo();
+        if (consent.status === 'REQUIRED' && consent.isConsentFormAvailable) consent = await plugin.showConsentForm();
+        privacyRequired = consent.privacyOptionsRequirementStatus === 'REQUIRED';
+        if (consent.canRequestAds === false) { status = 'no consent'; return; }
+      } catch (e) {
+        status = 'consent error: ' + (e?.message || e);
+        // Google's sample app ID has no consent message, so test builds carry on.
+        // Production builds request no ads and try again at the next game over.
+        if (!config.testMode) return;
+      }
       await plugin.initialize({
         initializeForTesting: config.testMode,
         tagForChildDirectedTreatment: false,
         maxAdContentRating: 'Teen'
       });
-    } catch { return; }
-    ready = true;
-    loadInterstitial();
-    loadRewarded().catch(() => {});
+      ready = true;
+      status = 'ready';
+      loadInterstitial();
+      loadRewarded().catch(() => {});
+    } catch (e) {
+      status = 'start error: ' + (e?.message || e);
+    } finally {
+      initialising = false;
+    }
   }
 
   // Runs a full-screen ad and resolves when it is closed or fails to show.
@@ -77,11 +88,13 @@ export function createAds({ plugin, config, now = Date.now, loadTimeoutMs = 6000
   return {
     init,
     get busy() { return busy; },
+    get status() { return status; },
     get privacyOptionsRequired() { return privacyRequired; },
     showPrivacyOptions: () => plugin?.showPrivacyOptionsForm(),
 
     onGameOver() {
       gameOvers++;
+      init();
       loadInterstitial();
       loadRewarded().catch(() => {});
     },

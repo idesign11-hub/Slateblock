@@ -70,3 +70,13 @@ test('no ads requested without consent; continue still works', async () => {
   assert.equal(await ads.watchToContinue(), true);
   assert.deepEqual(plugin.calls, []);
 });
+
+test('consent error: test builds still load ads, production builds do not', async () => {
+  for (const testMode of [true, false]) {
+    const plugin = fake();
+    plugin.requestConsentInfo = async () => { throw new Error('no form configured'); };
+    const ads = createAds({ plugin, config: { ...config, testMode } });
+    await ads.init(); await tick();
+    assert.deepEqual(plugin.calls, testMode ? ['init'] : []);
+  }
+});

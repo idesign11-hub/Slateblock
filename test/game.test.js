@@ -34,3 +34,18 @@ test('continue always leaves room', () => {
   const g = G.clearForContinue(full);
   G.SHAPES.forEach((_, i) => assert.ok(G.fitsAnywhere(g, i)));
 });
+
+test('levels rise with score and unlock harder shapes', () => {
+  assert.equal(G.levelFor(0), 1);
+  assert.equal(G.levelFor(100), 2);
+  assert.equal(G.levelFor(99999), 10);
+  const families = level => new Set(Array.from({ length: 2000 }, () => G.SHAPES[G.randomPiece(level)].family));
+  assert.ok(!families(1).has('big') && !families(1).has('line5'));
+  assert.ok(families(10).has('big') && families(10).has('plus'));
+});
+
+test('a new tray always has a move when one exists', () => {
+  const g = G.emptyGrid().map(r => r.map(() => 'navy'));
+  g[3][3] = null;
+  for (let i = 0; i < 50; i++) assert.ok(G.dealTray(10, g).some(id => G.fitsAnywhere(g, id)));
+});

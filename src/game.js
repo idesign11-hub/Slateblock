@@ -16,20 +16,52 @@ export const SHAPES = [
   shape('L', 'navy', ['##', '.#', '.#']), shape('L', 'navy', ['..#', '###']),
   shape('T', 'plum', ['###', '.#.']), shape('T', 'plum', ['.#', '##', '.#']),
   shape('T', 'plum', ['.#.', '###']), shape('T', 'plum', ['#.', '##', '#.']),
-  shape('Z', 'green', ['##.', '.##']), shape('Z', 'green', ['.#', '##', '#.'])
+  shape('Z', 'green', ['##.', '.##']), shape('Z', 'green', ['.#', '##', '#.']),
+  shape('corner', 'slate', ['#.', '##']), shape('corner', 'slate', ['##', '.#']),
+  shape('line5', 'crimson', ['#####']), shape('line5', 'crimson', ['#', '#', '#', '#', '#']),
+  shape('bigL', 'navy', ['#..', '#..', '###']), shape('bigL', 'navy', ['###', '..#', '..#']),
+  shape('plus', 'green', ['.#.', '###', '.#.']),
+  shape('big', 'amber', ['###', '###', '###'])
 ];
+
+// Family -> [level it appears at, starting weight, weight change per level after that]
+export const FAMILIES = {
+  dot: [1, 10, -1.5], line2: [1, 12, -1.5], line3: [1, 10, -.5], corner: [1, 9, -.5], square: [1, 9, 0],
+  line4: [2, 7, .5], L: [2, 7, 1], T: [3, 7, 1], Z: [3, 6, 1],
+  line5: [4, 3, 1], bigL: [5, 3, 1], plus: [6, 2, 1], big: [7, 2, 1]
+};
+
+export const LEVEL_SCORES = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200];
+export function levelFor(score) {
+  let level = 1;
+  while (level < LEVEL_SCORES.length && score >= LEVEL_SCORES[level]) level++;
+  return level;
+}
 
 export const emptyGrid = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
 
-// Pick a shape family first so families with many rotations are not over-represented.
-export function randomPiece(rng = Math.random) {
-  const families = [...new Set(SHAPES.map(s => s.family))];
-  const family = families[Math.floor(rng() * families.length)];
+// Pick a shape family by level weight first, then one of its rotations.
+export function randomPiece(level = 1, rng = Math.random) {
+  const pool = Object.entries(FAMILIES)
+    .filter(([, [from]]) => level >= from)
+    .map(([name, [from, weight, step]]) => [name, Math.max(2, weight + step * (level - from))]);
+  let pick = rng() * pool.reduce((sum, [, w]) => sum + w, 0);
+  const [family] = pool.find(([, w]) => (pick -= w) < 0) || pool[pool.length - 1];
   const list = SHAPES.filter(s => s.family === family);
   return SHAPES.indexOf(list[Math.floor(rng() * list.length)]);
 }
 
-export const dealTray = rng => [randomPiece(rng), randomPiece(rng), randomPiece(rng)];
+// A fresh tray always has at least one piece that fits, if the board allows any.
+export function dealTray(level = 1, grid = null, rng = Math.random) {
+  let tray;
+  for (let i = 0; i < 20; i++) {
+    tray = [randomPiece(level, rng), randomPiece(level, rng), randomPiece(level, rng)];
+    if (!grid || tray.some(id => fitsAnywhere(grid, id))) return tray;
+  }
+  const fitting = SHAPES.map((_, id) => id).filter(id => level >= FAMILIES[SHAPES[id].family][0] && fitsAnywhere(grid, id));
+  if (fitting.length) tray[0] = fitting[Math.floor(rng() * fitting.length)];
+  return tray;
+}
 
 export function canPlace(grid, id, row, col) {
   return SHAPES[id].cells.every(([r, c]) => {
@@ -77,7 +109,7 @@ export function place(grid, id, row, col, streak = 0) {
   return { grid: next, cleared, lines, streak: newStreak, gained };
 }
 
-// Rewarded-ad continue: free the four middle rows.
+// Rewarded-ad continue: free five rows, enough for every shape.
 export function clearForContinue(grid) {
-  return grid.map((row, r) => (r >= 2 && r <= 5 ? Array(SIZE).fill(null) : row.slice()));
+  return grid.map((row, r) => (r >= 1 && r <= 5 ? Array(SIZE).fill(null) : row.slice()));
 }

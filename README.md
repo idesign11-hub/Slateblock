@@ -4,7 +4,7 @@
 
 ## Ads ke rules (src/ads.js)
 - Interstitial sirf Game Over screen par **Play Again** dabane ke baad.
-- Session ka pehla Game Over ad-free. Do full-screen ads ke beech kam az kam 90 second.
+- Session ka pehla Game Over ad-free. Do full-screen ads ke beech kam az kam 60 second.
 - Game over ke lamhe, app kholne par, band karne par, ya khelte hue koi ad nahi.
 - Rewarded sirf "Watch Ad to Continue" se. Ad load/show fail ho to bhi reward milta hai.
   Player khud ad beech mein band kare to reward nahi. Har game mein 1 continue.

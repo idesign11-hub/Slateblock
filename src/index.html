@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="neon">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -7,10 +7,24 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="loading" class="screen">
+  <div class="hero"><i class="c-teal"></i><i class="c-crimson"></i><i class="c-amber"></i><i class="c-plum"></i></div>
+  <h2 class="title">SlateBlock</h2>
+  <div class="track"><span></span></div>
+</div>
+<div id="home" class="screen" hidden>
+  <div class="hero"><i class="c-teal"></i><i class="c-crimson"></i><i class="c-amber"></i><i class="c-plum"></i></div>
+  <h2 class="title">SlateBlock</h2>
+  <p>Fit the blocks. Clear the lines.</p>
+  <div class="stats"><div>Best<output id="home-best">0</output></div><div>Level<output id="home-level">1</output></div></div>
+  <button class="btn primary play-btn" id="btn-play">Play</button>
+  <button class="btn" id="btn-home-settings">Settings</button>
+</div>
 <main class="app">
   <header class="bar">
     <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><div><h1>SlateBlock</h1><small>8×8 Classic</small></div></div>
     <div class="actions">
+      <button class="icon" id="btn-home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg></button>
       <button class="icon" id="btn-new" aria-label="New game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
       <button class="icon" id="btn-settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
     </div>
@@ -19,8 +33,9 @@
     <div class="card"><span class="label">Score</span><output id="score">0</output></div>
     <div class="card best"><span class="label">Best <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg></span><output id="best">0</output></div>
   </section>
+  <section class="level"><div><b id="level">Level 1</b><span id="level-next"></span></div><div class="track"><span id="level-bar"></span></div></section>
   <section class="play">
-    <div class="board"><div id="grid" role="grid" aria-label="Puzzle board"></div><div id="toast" role="status"></div></div>
+    <div class="board"><div id="grid" role="grid" aria-label="Puzzle board"></div><div id="fx"></div><div id="toast" role="status"></div><div id="banner" role="status"><strong id="banner-title"></strong><span id="banner-text"></span></div></div>
     <p class="hint">Drag a piece to the board, or tap a piece then a cell.</p>
   </section>
   <section class="tray" id="tray">
@@ -47,9 +62,10 @@
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="row"><h2 id="settings-title">Settings</h2><button class="icon" id="btn-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="row"><span>Theme</span>
-    <div class="seg"><button data-theme-choice="auto">Auto</button><button data-theme-choice="light">Light</button><button data-theme-choice="dark">Dark</button></div>
+    <div class="seg"><button data-theme-choice="neon">Neon</button><button data-theme-choice="light">Light</button></div>
   </div>
-  <div class="row"><span>Sound</span><button class="switch" role="switch" id="btn-sound" aria-label="Sound"></button></div>
+  <div class="row"><span>Sound effects</span><button class="switch" role="switch" id="btn-sound" aria-label="Sound effects"></button></div>
+  <div class="row"><span>Music</span><button class="switch" role="switch" id="btn-music" aria-label="Music"></button></div>
   <div class="box">
     <h3>Privacy &amp; data</h3>
     <p>Your score and settings are stored on your device (and may be included in your Android backup). Google AdMob collects device and advertising IDs, app activity and technical data to show ads and prevent fraud.</p>
@@ -59,6 +75,7 @@
   </div>
   <button class="btn danger" id="btn-delete">Delete My Game Data</button>
   <p id="settings-note" class="ok" hidden>Game data deleted.</p>
+  <p id="ad-status" hidden></p>
 </dialog>
 
 <dialog id="confirm-new"><h2>Start a new game?</h2><p>Your current score will be lost.</p>

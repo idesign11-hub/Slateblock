@@ -6,11 +6,11 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 res = root / 'android/app/src/main/res'
 store = root / 'store'
-NAVY = '#162A42'
+NAVY = '#1D1244'
 
 def mark(scale=1.0):
     # 3x3 block mark, centred on a 1024 canvas
-    colors = {(0,0):'#F7F9FC',(0,1):'#F7F9FC',(1,0):'#F7F9FC',(1,1):'#46ADA9',(1,2):'#46ADA9',(2,1):'#EA5455',(2,2):'#EA5455',(0,2):None,(2,0):'#D0AE7A'}
+    colors = {(0,0):'#22E6FF',(0,1):'#22E6FF',(1,0):'#22E6FF',(1,1):'#C64BFF',(1,2):'#C64BFF',(2,1):'#FF2E63',(2,2):'#FF2E63',(0,2):None,(2,0):'#FFC400'}
     out = []
     for (r,c), col in colors.items():
         x, y = 192 + c*220, 192 + r*220
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         fore.resize((n, n), Image.LANCZOS).save(res / f'mipmap-{d}/ic_launcher_foreground.png')
     for f in glob.glob(str(res / 'drawable*/splash.png')):
         w, h = Image.open(f).size
-        canvas = Image.new('RGB', (w, h), '#F7F9FC')
+        canvas = Image.new('RGB', (w, h), '#0D0820')
         n = min(w, h) // 3
         tile = f'<rect width="1024" height="1024" rx="230" fill="{NAVY}"/>' + mark()
         render(svg(1024, 1024, tile), 1024, 1024, fg.with_name('splash-mark.png'), alpha=True)
@@ -56,10 +56,10 @@ with sync_playwright() as p:
         canvas.save(f)
 
     tiles = ''.join(f'<rect x="{x}" y="{y}" width="56" height="56" rx="12" fill="{c}"/>' for x,y,c in
-        [(690,100,'#46ADA9'),(752,100,'#46ADA9'),(814,100,'#46ADA9'),(814,162,'#46ADA9'),(628,224,'#D0AE7A'),(690,224,'#D0AE7A'),(628,286,'#D0AE7A'),(690,286,'#D0AE7A'),
-         (814,286,'#EA5455'),(876,286,'#EA5455'),(876,348,'#EA5455'),(938,348,'#EA5455'),(752,348,'#6F8FBF')])
+        [(690,100,'#C64BFF'),(752,100,'#C64BFF'),(814,100,'#C64BFF'),(814,162,'#C64BFF'),(628,224,'#FFC400'),(690,224,'#FFC400'),(628,286,'#FFC400'),(690,286,'#FFC400'),
+         (814,286,'#FF2E63'),(876,286,'#FF2E63'),(876,348,'#FF2E63'),(938,348,'#FF2E63'),(752,348,'#35F06B')])
     ghost = ''.join(f'<rect x="{628+c*62}" y="{100+r*62}" width="56" height="56" rx="12" fill="#fff" opacity=".07"/>' for r in range(5) for c in range(6))
     render(svg(1024, 500, f'<rect width="1024" height="500" fill="{NAVY}"/>{ghost}{tiles}'
         '<text x="72" y="236" font-family="Manrope,Inter,sans-serif" font-weight="800" font-size="88" fill="#fff">SlateBlock</text>'
-        '<text x="76" y="296" font-family="Manrope,Inter,sans-serif" font-weight="600" font-size="32" fill="#B4C8E6">Calm 8×8 block puzzle</text>'), 1024, 500, store / 'feature-graphic-1024x500.png')
+        '<text x="76" y="296" font-family="Manrope,Inter,sans-serif" font-weight="600" font-size="32" fill="#B7AEDD">Neon 8×8 block puzzle</text>'), 1024, 500, store / 'feature-graphic-1024x500.png')
     browser.close()
