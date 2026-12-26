@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SlateBlock</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="bar">
+    <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><div><h1>SlateBlock</h1><small>8×8 Classic</small></div></div>
+    <div class="actions">
+      <button class="icon" id="btn-new" aria-label="New game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
+      <button class="icon" id="btn-settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+  <section class="scores">
+    <div class="card"><span class="label">Score</span><output id="score">0</output></div>
+    <div class="card best"><span class="label">Best <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8"/></svg></span><output id="best">0</output></div>
+  </section>
+  <section class="play">
+    <div class="board"><div id="grid" role="grid" aria-label="Puzzle board"></div><div id="toast" role="status"></div></div>
+    <p class="hint">Drag a piece to the board, or tap a piece then a cell.</p>
+  </section>
+  <section class="tray" id="tray">
+    <button class="slot" data-slot="0" aria-label="Piece 1"></button>
+    <button class="slot" data-slot="1" aria-label="Piece 2"></button>
+    <button class="slot" data-slot="2" aria-label="Piece 3"></button>
+  </section>
+  <footer><button class="link" id="btn-privacy">Privacy &amp; Data</button></footer>
+</main>
+<div id="ghost" hidden></div>
+
+<dialog id="over" aria-labelledby="over-title">
+  <span class="badge" id="record" hidden>New Best Score</span>
+  <h2 id="over-title">No moves left</h2>
+  <p>None of the remaining blocks fit on the board.</p>
+  <div class="scores">
+    <div class="card"><span class="label">Score</span><output id="over-score">0</output></div>
+    <div class="card best"><span class="label">Best</span><output id="over-best">0</output></div>
+  </div>
+  <button class="btn accent" id="btn-continue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg><span id="btn-continue-label">Watch Ad to Continue</span></button>
+  <button class="btn primary" id="btn-retry">Play Again</button>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="row"><h2 id="settings-title">Settings</h2><button class="icon" id="btn-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="row"><span>Theme</span>
+    <div class="seg"><button data-theme-choice="auto">Auto</button><button data-theme-choice="light">Light</button><button data-theme-choice="dark">Dark</button></div>
+  </div>
+  <div class="row"><span>Sound</span><button class="switch" role="switch" id="btn-sound" aria-label="Sound"></button></div>
+  <div class="box">
+    <h3>Privacy &amp; data</h3>
+    <p>Your score and settings are stored on your device (and may be included in your Android backup). Google AdMob collects device and advertising IDs, app activity and technical data to show ads and prevent fraud.</p>
+    <a class="link" id="link-privacy" target="_blank" rel="noopener">Read the privacy policy</a>
+    <a class="link" id="link-email">Request data deletion by email</a>
+    <button class="link" id="btn-ad-privacy" hidden>Change ad privacy choices</button>
+  </div>
+  <button class="btn danger" id="btn-delete">Delete My Game Data</button>
+  <p id="settings-note" class="ok" hidden>Game data deleted.</p>
+</dialog>
+
+<dialog id="confirm-new"><h2>Start a new game?</h2><p>Your current score will be lost.</p>
+  <button class="btn primary" id="btn-new-yes">New Game</button><button class="btn" id="btn-new-no">Keep Playing</button></dialog>
+<dialog id="confirm-delete"><h2>Delete game data?</h2><p>Best score, saved game and settings will be erased.</p>
+  <button class="btn danger" id="btn-delete-yes">Delete</button><button class="btn" id="btn-delete-no">Cancel</button></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
