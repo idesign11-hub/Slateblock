@@ -4,5 +4,5 @@
     <string name="title_activity_main">SlateBlock</string>
     <string name="package_name">com.idesign11.slateblock</string>
     <string name="custom_url_scheme">com.idesign11.slateblock</string>
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id">ca-app-pub-1189865314004325~7258730101</string>
 </resources>

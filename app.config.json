@@ -9,9 +9,9 @@
 
   "ads": {
     "testMode": true,
-    "appId": "ca-app-pub-3940256099942544~3347511713",
-    "interstitialId": "ca-app-pub-3940256099942544/1033173712",
-    "rewardedId": "ca-app-pub-3940256099942544/5224354917",
+    "appId": "ca-app-pub-1189865314004325~7258730101",
+    "interstitialId": "ca-app-pub-1189865314004325/1310958375",
+    "rewardedId": "ca-app-pub-1189865314004325/7418512207",
     "interstitialCooldownSeconds": 60,
     "continuesPerGame": 1
   }
