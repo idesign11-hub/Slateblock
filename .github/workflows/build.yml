@@ -34,6 +34,8 @@ jobs:
           KEY_ALIAS: upload
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          # The generated password has no spaces, so drop any picked up while copying.
+          export KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')"
           cd android && KEYSTORE_FILE="$RUNNER_TEMP/upload.jks" ./gradlew bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         if: env.KEYSTORE_BASE64 != ''
